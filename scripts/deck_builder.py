@@ -631,14 +631,42 @@ def p_photo_story(prs, theme, spec, ctx):
         text(slide, spec["subtitle"], x, next_y, width, 1.1, size=23,
              color=ink, font=theme["font_body"], spacing=1.0)
         next_y += 1.34
-    for step in spec.get("steps", []):
-        text(slide, step["label"], x, next_y, 2.15, 0.9, size=18, bold=True,
+    steps = spec.get("steps", [])
+    timeline = spec.get("step_layout") == "timeline"
+    if timeline and len(steps) > 1:
+        from pptx.enum.shapes import MSO_CONNECTOR
+
+        track = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Cm(x + 0.19),
+                                           Cm(next_y + 0.35), Cm(x + 0.19),
+                                           Cm(next_y + 2.26 * (len(steps) - 1) + 0.35))
+        track.line.color.rgb = hexc(accent)
+        track.line.width = Pt(1.5)
+    for step in steps:
+        label_x = x + 0.63 if timeline else x
+        title_x = x + 3.0 if timeline else x + 2.3
+        detail_width = x + width - title_x
+        if timeline:
+            circle(slide, x, next_y + 0.16, 0.38, accent, line=None)
+        text(slide, step["label"], label_x, next_y, 2.15, 0.9, size=18, bold=True,
              color=accent, font=theme["font_body"], spacing=1.0)
-        text(slide, step["title"], x + 2.3, next_y, width - 2.3, 0.9,
+        text(slide, step["title"], title_x, next_y, detail_width, 0.9,
              size=21, bold=True, color=ink, font=theme["font_body"], spacing=1.0)
-        text(slide, step["detail"], x + 2.3, next_y + 0.92, width - 2.3, 0.85,
+        text(slide, step["detail"], title_x, next_y + 0.92, detail_width, 0.85,
              size=18, color=ink, font=theme["font_body"], spacing=1.0)
         next_y += 2.26
+    detail = spec.get("detail_image")
+    if detail:
+        detail_path = Path(detail["path"])
+        if not detail_path.is_file():
+            raise ValueError(f"找不到局部素材：{detail_path}")
+        detail_x = detail.get("x", x)
+        detail_y = detail.get("y", next_y)
+        detail_width = detail["width"]
+        shape = slide.shapes.add_picture(str(detail_path), Cm(detail_x), Cm(detail_y),
+                                         width=Cm(detail_width))
+        text(slide, detail["caption"], detail_x, detail_y + shape.height.cm + 0.18,
+             detail.get("caption_width", detail_width), 1.0, size=18, color=ink,
+             font=theme["font_body"], spacing=1.0)
 
 
 BUILDERS["photo_story"] = p_photo_story
@@ -686,8 +714,13 @@ def main():
         if not isinstance(page, dict):
             continue
         kind = page.get("layout_family") or page.get("layout") or page.get("type")
-        if kind == "photo_story" and page.get("image"):
-            page["image"] = str(Path(args.spec).resolve().parent / page["image"])
+        if kind == "photo_story":
+            spec_dir = Path(args.spec).resolve().parent
+            if page.get("image"):
+                page["image"] = str(spec_dir / page["image"])
+            if page.get("detail_image"):
+                detail = page["detail_image"]
+                detail["path"] = str(spec_dir / detail["path"])
     if args.target:
         spec.setdefault("compatibility", {})["target"] = args.target
     from deck_lint import lint

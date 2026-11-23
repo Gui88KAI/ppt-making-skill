@@ -2,7 +2,7 @@ visual_mode: image-led
 compatibility:
   target: wps
 theme:
-  main: '#886044'
+  main: '#70472F'
   text: '#16382C'
   font_title: 华文行楷
   font_body: 微软雅黑
@@ -27,21 +27,21 @@ pages:
   - type: photo_story
     image: career-growth/origin-photo.jpg
     kicker: 职业探索
-    title: 职业方向是怎样定下来的
+    title: 联网实践让我选择嵌入式
     title_size: 36
     text_x: 9.6
     text_y: 2.4
     text_width: 21
     steps:
-      - {label: '01', title: 单片机与画板, detail: 从电路图走到第一块可调试的板}
-      - {label: '02', title: 传感器与联网, detail: 让设备采集并传出环境数据}
-      - {label: '03', title: 视觉与控制, detail: 让识别结果触发一个设备动作}
+      - {label: 起点, title: 从单片机和画板入手, detail: 弄清一块电路板如何运行}
+      - {label: 转折, title: 在手机上看到设备采集的数据, detail: 开始关注信号如何从硬件传到应用端}
+      - {label: 方向, title: 学习嵌入式开发, detail: 接下来验证视觉识别能否触发设备动作}
     purpose: 用探索过程解释职业选择
     visual_anchor: 桌面笔记与开发板
     logic_role: 起点
-    reading_order: 标题、三段经历
+    reading_order: 标题、起点、转折、职业方向
     asset_bindings: [{image_role: scene}]
-    speaker_notes: 将三段探索替换成自己的真实经验。底图为生成的情境图。
+    speaker_notes: 转折依据来自原作品对传感器和联网练习的叙述。底图为生成的情境图。
   - type: photo_story
     image: career-growth/sensors.jpg
     kicker: 学习实践
@@ -53,26 +53,33 @@ pages:
     ink: '#FCF3E3'
     highlight: '#E9C288'
     steps:
-      - {label: 采集, title: 读取温湿度、距离和人体感应信号, detail: 先观察每个传感器的输出}
-      - {label: 联网, title: 让采集数据在手机上可见, detail: 记录断连和恢复时的行为}
+      - {label: 采集, title: 用 Arduino 读取模拟量, detail: 连续读数取平均，作为采样基线}
+      - {label: 联网, title: 用 ESP32 / ESP8266 上传数据, detail: 在手机端查看数据是否更新}
+    detail_image:
+      path: career-growth/detail-gsr-code.png
+      y: 10.6
+      width: 7.0
+      caption_width: 10.7
+      caption: 原稿代码 · 模拟量采样
     purpose: 用一次实践说明能力如何积累
     visual_anchor: 开发板与三种传感器
     logic_role: 实践过程
-    reading_order: 标题、采集、联网、器件
-    asset_bindings: [{image_role: concept}]
-    speaker_notes: 器件图为生成示意。正式参赛稿可补入原创调试记录和实际读数。
+    reading_order: 标题、两项实践、代码节选
+    asset_bindings: [{image_role: concept}, {image_role: evidence}]
+    speaker_notes: 底图为生成示意。代码摘自原成长赛道作品采用的 Arduino_GSR.ino 第 20 至 24 行，仅对应独立的模拟量采样练习。联网为另一次练习，原稿记载了板卡联网、数据上云和手机端查看。
   - type: photo_story
     image: career-growth/horizon-photo.jpg
     kicker: 成长计划
-    title: 每个阶段都留一份可复查的成果
+    title: 从模型评估到设备动作
     title_size: 35
     text_x: 2.4
     text_y: 2.35
     text_width: 22.5
+    step_layout: timeline
     steps:
-      - {label: 近期, title: 完成一轮视觉模型评估, detail: 保留验证集、误检样例和复盘记录}
-      - {label: 中期, title: 搭一套可重跑的端侧演示, detail: 记录设备配置、运行步骤和延迟}
-      - {label: 长期, title: 让识别触发一次设备动作, detail: 记录接线、触发条件和异常处理}
+      - {label: 近期, title: 完成视觉模型评估, detail: 验收物是一份含误检样例的评估记录}
+      - {label: 中期, title: 部署通过评估的模型, detail: 验收物是一套可复跑的端侧演示}
+      - {label: 长期, title: 用识别结果触发设备动作, detail: 验收物是一份含异常处理的触发日志}
     purpose: 给出带验收物的行动计划
     visual_anchor: 桌面与机械臂
     logic_role: 下一步
