@@ -156,7 +156,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("brief", help="已从对话提取的 brief.json；不要猜值凑齐字段")
     args = parser.parse_args()
-    result = assess(json.loads(Path(args.brief).read_text(encoding="utf-8-sig")))
+    brief = json.loads(Path(args.brief).read_text(encoding="utf-8-sig"))
+    result = assess(brief)
+    if result["can_author"] and brief.get("use_local_materials") is not False:
+        from local_materials import lookup
+        terms = [brief.get(key) for key in ("topic", "subtype", "style", "competition")]
+        if isinstance(brief.get("reference_keywords"), list):
+            terms.extend(brief["reference_keywords"])
+        try:
+            result["local_references"] = lookup(terms, result["type"])
+        except OSError as exc:
+            result["local_references"] = {"status": "unavailable", "reason": str(exc)}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["can_author"] else 1 if result["errors"] else 2
 
